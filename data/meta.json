@@ -1,0 +1,31 @@
+{
+  "data_colectarii": "2026-12-20",
+  "sursa": "SEAP/SICAP – e-licitatie.ro, liste publice de anunțuri (participare și atribuire)",
+  "filtre": {
+    "cpv": [
+      "45* (lucrări de construcții)",
+      "71* (arhitectură, inginerie, proiectare, supraveghere)"
+    ],
+    "perioada_ceruta": "de la 2024-01-01 până la data colectării"
+  },
+  "inregistrari": 871,
+  "pe_tip_anunt": {
+    "participare": 871
+  },
+  "perioada_acoperita": {
+    "de_la": "2026-11",
+    "pana_la": "2026-12"
+  },
+  "respinse": 2076,
+  "motive_respingere": {
+    "CPV în afara 45/71": 2076
+  },
+  "verificari": {
+    "valoare_estimata_totala": 15290484283.56,
+    "suma_pe_judete": 15290484283.56,
+    "diferenta": 0.0,
+    "fara_judet": 871,
+    "fara_valoare_estimata": 0
+  },
+  "nota": "Date orientative; verificați anunțul original în SEAP."
+}

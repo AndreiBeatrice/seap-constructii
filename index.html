@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Șantierul public – achiziții de construcții din SEAP</title>
+  <meta name="description" content="Proceduri publice de construcții (CPV 45) și servicii de proiectare/supraveghere (CPV 71) din SEAP, 2024–2026.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b2f33'/%3E%3Cpath d='M6 20a10 10 0 0 1 20 0z' fill='%23ffc414'/%3E%3Crect x='4' y='20' width='24' height='4' rx='2' fill='%23ffc414'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#continut">Sari la conținut</a>
+  <header class="site-header">
+    <div class="tape" aria-hidden="true"></div>
+    <div class="wrap header-row">
+      <a class="brand" href="index.html">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9h2v12zM4 9l1-5 13 3-1 2zM17 9v4M15 13h4v3h-4z"/></svg>
+        <span>Șantierul public</span>
+      </a>
+      <nav class="nav" aria-label="Navigare principală">
+        <a href="index.html#harta">Hartă</a>
+        <a href="index.html#grafice">Grafice</a>
+        <a href="index.html#proceduri">Proceduri</a>
+        <a href="despre.html">Despre proiect</a>
+        <button id="tema" class="btn-ghost" type="button" aria-label="Comută modul întunecat">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="disclaimer" role="note">
+    <strong>Date orientative</strong>, colectate din SEAP la <span data-meta="data_colectarii">…</span>; verificați anunțul original.
+  </div>
+
+  <main id="continut">
+    <section class="hero wrap">
+      <p class="eyebrow">Achiziții publice · CPV 45 lucrări de construcții · CPV 71 arhitectură și inginerie</p>
+      <h1>Ce construiește statul român?</h1>
+      <p class="lead">Proceduri publicate în SEAP/SICAP de la 1 ianuarie 2024, cu date reale preluate din listele publice. Fiecare cifră duce la anunțul sursă.</p>
+      <div class="stats">
+        <div class="stat"><span class="stat-num" id="st-nr">–</span><span class="stat-lbl">proceduri în selecție</span></div>
+        <div class="stat"><span class="stat-num" id="st-val">–</span><span class="stat-lbl">valoare estimată (RON)</span></div>
+        <div class="stat"><span class="stat-num" id="st-per">–</span><span class="stat-lbl">perioadă acoperită</span></div>
+        <div class="stat"><span class="stat-num" id="st-col">–</span><span class="stat-lbl">data colectării</span></div>
+      </div>
+    </section>
+
+    <section class="filters wrap" aria-label="Filtre">
+      <div class="filter-grid">
+        <label>Text liber<input id="f-text" type="search" placeholder="obiect, autoritate, câștigător…"></label>
+        <label>De la luna<input id="f-de" type="month" min="2024-01"></label>
+        <label>Până la luna<input id="f-pana" type="month" min="2024-01"></label>
+        <label>Județ<select id="f-judet"><option value="">Toate</option></select></label>
+        <label>Domeniu CPV<select id="f-cpv">
+          <option value="">45 și 71</option>
+          <option value="45">45 – lucrări de construcții</option>
+          <option value="71">71 – arhitectură, inginerie</option>
+        </select></label>
+        <label>Subdomeniu<select id="f-sub"><option value="">Toate</option></select></label>
+        <label>Procedură<select id="f-proc"><option value="">Toate</option></select></label>
+        <label>Stare<select id="f-stare"><option value="">Toate</option></select></label>
+        <label>Tip anunț<select id="f-tip"><option value="">Toate</option><option value="participare">participare</option><option value="atribuire">atribuire</option></select></label>
+        <label>Valoare min. (RON)<input id="f-vmin" type="number" min="0" step="1000" inputmode="numeric"></label>
+        <label>Valoare max. (RON)<input id="f-vmax" type="number" min="0" step="1000" inputmode="numeric"></label>
+        <div class="filter-actions"><button id="f-reset" class="btn" type="button">Resetează filtrele</button></div>
+      </div>
+      <p class="active-filters" id="activ" aria-live="polite"></p>
+    </section>
+
+    <section id="harta" class="wrap block">
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/></svg> Harta județelor</h2>
+      <div class="map-tools">
+        <span>Colorare după:</span>
+        <button class="chip on" data-metric="valoare" type="button">valoare</button>
+        <button class="chip" data-metric="numar" type="button">număr</button>
+        <span class="hint">Click pe un județ pentru a filtra tot site-ul.</span>
+      </div>
+      <div id="map" class="tilemap" role="group" aria-label="Harta de plăci a județelor"></div>
+      <div id="map-legend" class="legend-seq"></div>
+      <p class="note" id="map-note"></p>
+    </section>
+
+    <section id="termene" class="wrap block">
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> Termene apropiate (proceduri în desfășurare)</h2>
+      <div id="deadlines" class="deadlines"></div>
+    </section>
+
+    <section id="grafice" class="wrap block">
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Grafice</h2>
+      <div class="charts">
+        <figure class="card chart"><figcaption>Valoare estimată pe județ (top 15)</figcaption><div id="ch-judet"></div></figure>
+        <figure class="card chart"><figcaption>Evoluție lunară – număr de proceduri</figcaption><div id="ch-luna"></div></figure>
+        <figure class="card chart"><figcaption>Top autorități contractante (valoare estimată)</figcaption><div id="ch-aut"></div></figure>
+        <figure class="card chart"><figcaption>Top câștigători (valoare contract)</figcaption><div id="ch-cast"></div></figure>
+        <figure class="card chart"><figcaption>Distribuția pe tipuri de procedură (număr)</figcaption><div id="ch-proc"></div></figure>
+        <figure class="card chart"><figcaption>Subdomenii CPV (număr)</figcaption><div id="ch-sub"></div></figure>
+      </div>
+      <p class="note" id="check-note"></p>
+    </section>
+
+    <section id="proceduri" class="wrap block">
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16v3H4zM6 18a6 6 0 0 1 12 0M12 9v3M9 6h6"/></svg> Proceduri</h2>
+      <div class="list-tools">
+        <span id="count"></span>
+        <label>Sortare <select id="sort">
+          <option value="luna">cele mai recente</option>
+          <option value="val">valoare descrescătoare</option>
+          <option value="termen">termen apropiat</option>
+        </select></label>
+      </div>
+      <div id="cards" class="cards"></div>
+      <div class="more"><button id="more" class="btn" type="button">Încarcă mai multe</button></div>
+    </section>
+  </main>
+
+  <dialog id="detail" aria-labelledby="d-title">
+    <form method="dialog" class="dlg-close"><button class="btn-ghost" aria-label="Închide">✕</button></form>
+    <div id="d-body"></div>
+  </dialog>
+
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+
+  <footer class="site-footer">
+    <div class="tape" aria-hidden="true"></div>
+    <div class="wrap">
+      <p>Sursa: SEAP/SICAP (e-licitatie.ro), liste publice. Proiect de curs „Utilizarea inteligenței artificiale”. Date orientative; verificați anunțul original. <a href="despre.html#metodologie">Metodologie și surse</a></p>
+    </div>
+  </footer>
+  <script src="js/judete.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

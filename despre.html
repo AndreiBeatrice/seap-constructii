@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Despre proiect – Șantierul public</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b2f33'/%3E%3Cpath d='M6 20a10 10 0 0 1 20 0z' fill='%23ffc414'/%3E%3Crect x='4' y='20' width='24' height='4' rx='2' fill='%23ffc414'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="site-header">
+    <div class="tape" aria-hidden="true"></div>
+    <div class="wrap header-row">
+      <a class="brand" href="index.html">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9h2v12zM4 9l1-5 13 3-1 2zM17 9v4M15 13h4v3h-4z"/></svg>
+        <span>Șantierul public</span>
+      </a>
+      <nav class="nav" aria-label="Navigare principală">
+        <a href="index.html">Date</a>
+        <a href="#proces">Proces</a>
+        <a href="#metodologie">Metodologie</a>
+        <a href="#limitari">Limitări</a>
+        <button id="tema" class="btn-ghost" type="button" aria-label="Comută modul întunecat">◐</button>
+      </nav>
+    </div>
+  </header>
+  <div class="disclaimer" role="note"><strong>Date orientative</strong>, colectate din SEAP la <span id="dc">…</span>; verificați anunțul original.</div>
+
+  <main class="wrap prose">
+    <section class="hero">
+      <p class="eyebrow">Proiect de examen · „Utilizarea inteligenței artificiale”</p>
+      <h1>Despre proiect</h1>
+      <p class="lead">Un site static care arată achizițiile publice de lucrări de construcții (CPV 45) și de servicii de arhitectură și inginerie (CPV 71) din România. A fost construit cu ajutorul unui asistent AI (Claude), pe baza datelor publice din SEAP/SICAP.</p>
+    </section>
+
+    <h2 id="proces">Procesul optimizat</h2>
+    <ol class="steps">
+      <li><strong>Prompt structurat.</strong> Un singur prompt, cu context, arie, reguli de colectare, cerințe de site, design și livrabile (vezi mai jos).</li>
+      <li><strong>Plan aprobat înainte de lucru.</strong> Asistentul a propus un plan în 5 rânduri și a așteptat confirmarea.</li>
+      <li><strong>Test pe o singură lună.</strong> Asistentul a interogat lista publică SEAP pentru ianuarie 2024 și a raportat câmpurile disponibile. După câteva cereri, SEAP a afișat o pagină „Acces restricționat”. Conform regulii, asistentul s-a oprit și nu a ocolit protecția.</li>
+      <li><strong>Export oficial din SEAP.</strong> Datele au fost exportate în format CSV din interfața publică SEAP, din browserul autoarei. Fișierul a fost salvat neschimbat în <code>data/raw/export/</code>.</li>
+      <li><strong>Procesare reproductibilă.</strong> Scriptul <code>scripts/build_data.py</code> filtrează CPV 45 și 71, deduplică și normalizează datele. Tot el elimină datele personale, verifică totalurile și raportează înregistrările respinse.</li>
+      <li><strong>Site static.</strong> HTML, CSS și JavaScript simple, fără biblioteci externe, care citesc <code>data/*.json</code>.</li>
+    </ol>
+
+    <h2 id="metodologie">Metodologie și surse</h2>
+    <ul>
+      <li><strong>Sursa:</strong> SEAP/SICAP, <a href="https://e-licitatie.ro/pub/notices/contract-notices/list/0/0" target="_blank" rel="noopener">e-licitatie.ro – anunțuri de participare</a>. Datele provin din exportul CSV al listei publice și, unde a fost posibil, din lista publică JSON a aceleiași pagini.</li>
+      <li><strong>Filtre:</strong> codul CPV principal începe cu 45 sau 71. Restul înregistrărilor din export sunt respinse cu motivul „CPV în afara 45/71”.</li>
+      <li><strong>Deduplicare:</strong> după tipul anunțului și numărul anunțului (de ex. <code>CN1098466</code>).</li>
+      <li><strong>Subdomenii:</strong> clasificare proprie după prefixul CPV (de ex. 45233 = drumuri, 4521 = clădiri, 71520 = supraveghere). Codurile generale (45000000, 71000000) intră la „alte lucrări” sau „alte servicii”.</li>
+      <li><strong>Valori:</strong> valoarea estimată din anunț, în RON, așa cum o publică SEAP. Nu se face nicio estimare sau conversie.</li>
+      <li><strong>Trasabilitate:</strong> fiecare înregistrare din <code>data/proceduri.json</code> are câmpul <code>sursa</code>, cu fișierul brut și rândul din care provine. Același câmp apare în fereastra de detaliu a fiecărei proceduri.</li>
+      <li><strong>Verificarea totalurilor:</strong> suma valorilor pe județe (inclusiv „necunoscut”) este comparată cu totalul general, atât în script, cât și pe site.</li>
+      <li><strong>Date personale:</strong> adresele de e-mail, numerele de telefon și CNP-urile valide (verificate cu cifra de control) sunt eliminate din texte. Numele câștigătorilor persoane fizice sau PFA sunt înlocuite.</li>
+    </ul>
+    <p id="meta-box" class="note"></p>
+
+    <h2 id="limitari">Limitări</h2>
+    <ul>
+      <li><strong>Acoperire parțială.</strong> Setul actual nu acoperă toată perioada cerută (2024–2026), ci perioada afișată pe pagina principală. Colectarea completă a fost întreruptă de restricția de acces SEAP.</li>
+      <li><strong>Fără județ.</strong> Exportul și lista publică nu conțin județul autorității, așa că harta afișează „date indisponibile”. Județul nu a fost dedus din titlu, pentru că asta ar fi fost o estimare.</li>
+      <li><strong>Fără câștigători.</strong> Câștigătorii și valorile contractelor apar doar în anunțurile de atribuire, care nu sunt încă incluse.</li>
+      <li><strong>Fără link direct.</strong> Exportul CSV nu conține identificatorul intern al procedurii. Anunțul se găsește în SEAP după numărul său.</li>
+      <li><strong>Valori nereprezentative ca medie.</strong> Acordurile-cadru au valori estimate maxime, uneori foarte mari, care pot domina totalurile.</li>
+      <li><strong>Date orientative.</strong> Datele pot fi modificate ulterior în SEAP (erate, anulări). Verificați întotdeauna anunțul original.</li>
+    </ul>
+
+    <h2 id="concluzii">Concluzii</h2>
+    <p>Cu un prompt bine structurat, asistentul AI a construit rapid un instrument complet: colector, procesare și site. Cele mai utile au fost regulile explicite: date reale, fără estimări, oprire la blocaje, trasabilitate și verificarea totalurilor. Ele au împiedicat completarea datelor lipsă cu valori inventate. Limita principală nu a fost tehnică, ci de acces la sursă: un portal public cu protecții împotriva colectării automate. Varianta corectă a fost exportul oficial, făcut manual.</p>
+
+    <h2 id="prompt">Promptul folosit</h2>
+    <p>Textul complet se află în <a href="PROMPT.md">PROMPT.md</a>.</p>
+    <pre id="prompt-text">Se încarcă…</pre>
+  </main>
+
+  <footer class="site-footer">
+    <div class="tape" aria-hidden="true"></div>
+    <div class="wrap"><p>Sursa: SEAP/SICAP (e-licitatie.ro). Date orientative; verificați anunțul original. <a href="index.html">Înapoi la date</a></p></div>
+  </footer>
+  <script>
+    (function () {
+      const t = localStorage.getItem("tema") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = t;
+      document.getElementById("tema").onclick = () => {
+        const n = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = n; localStorage.setItem("tema", n);
+      };
+      fetch("PROMPT.md").then(r => r.text()).then(t => {
+        document.getElementById("prompt-text").textContent = t.split("---").slice(1).join("---").trim();
+      }).catch(() => { document.getElementById("prompt-text").textContent = "Vezi fișierul PROMPT.md."; });
+      fetch("data/meta.json").then(r => r.json()).then(m => {
+        document.getElementById("dc").textContent = m.data_colectarii ? new Date(m.data_colectarii).toLocaleDateString("ro-RO") : "dată indisponibilă";
+        const p = m.perioada_acoperita || {};
+        document.getElementById("meta-box").textContent =
+          `Setul curent: ${m.inregistrari} înregistrări, luni acoperite ${p.de_la || "?"} – ${p.pana_la || "?"}; ` +
+          `${m.respinse} înregistrări respinse (${Object.entries(m.motive_respingere || {}).map(([k, v]) => k + ": " + v).join("; ")}); ` +
+          `verificare totaluri: diferență ${m.verificari ? m.verificari.diferenta : "?"} RON.`;
+      }).catch(() => { document.getElementById("dc").textContent = "dată indisponibilă"; });
+    })();
+  </script>
+</body>
+</html>
