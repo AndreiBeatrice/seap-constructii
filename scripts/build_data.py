@@ -40,6 +40,27 @@ PHONE = re.compile(r"(?:\+?40|0)\s?[237]\d{2}[\s.-]?\d{3}[\s.-]?\d{3}")
 PERS_FIZ = re.compile(r"\b(PFA|P\.F\.A\.|I\.?I\.?|I\.?F\.?|persoan[aă] fizic[aă]|[iî]ntreprindere individual[aă]|[iî]ntreprindere familial[aă])\b", re.I)
 
 
+JUDETE = ["Alba", "Arad", "Argeș", "Bacău", "Bihor", "Bistrița-Năsăud", "Botoșani", "Brașov", "Brăila",
+          "București", "Buzău", "Caraș-Severin", "Călărași", "Cluj", "Constanța", "Covasna", "Dâmbovița",
+          "Dolj", "Galați", "Giurgiu", "Gorj", "Harghita", "Hunedoara", "Ialomița", "Iași", "Ilfov",
+          "Maramureș", "Mehedinți", "Mureș", "Neamț", "Olt", "Prahova", "Satu Mare", "Sălaj", "Sibiu",
+          "Suceava", "Teleorman", "Timiș", "Tulcea", "Vaslui", "Vâlcea", "Vrancea"]
+
+
+def _cheie(s):
+    import unicodedata
+    s = unicodedata.normalize("NFD", s or "")
+    return "".join(c for c in s if not unicodedata.combining(c)).upper().replace("MUNICIPIUL ", "").replace("JUDETUL ", "").strip()
+
+
+_JUD = {_cheie(j): j for j in JUDETE}
+
+
+def nume_judet(s):
+    """„IAŞI” / „MUNICIPIUL BUCUREŞTI” -> „Iași” / „București”; necunoscut -> textul original."""
+    return _JUD.get(_cheie(s), s)
+
+
 def subdomeniu(cpv):
     if not cpv:
         return None
@@ -247,6 +268,18 @@ def main():
                     respinse.append({"sursa": rec["sursa"], "motiv": f"duplicat al {procesate[rec['id']]['sursa']}"}); continue
                 procesate[rec["id"]] = rec
 
+    # Județul: din cache-ul ANAF (sediul social al autorității, după CUI) – vezi scripts/judete_anaf.py
+    anaf_f = RAW / "anaf_judete.json"
+    anaf = json.loads(anaf_f.read_text(encoding="utf-8")) if anaf_f.exists() else {}
+    for r in procesate.values():
+        if not r["judet"] and r["cui_autoritate"] and (anaf.get(r["cui_autoritate"]) or {}).get("judet"):
+            r["judet"] = nume_judet(anaf[r["cui_autoritate"]]["judet"])
+            r["judet_sursa"] = "ANAF – județul sediului autorității (după CUI)"
+        elif r["judet"]:
+            r["judet_sursa"] = "SEAP"
+        else:
+            r["judet_sursa"] = None
+
     recs = sorted(procesate.values(), key=lambda r: (r["luna_publicare"], r["data_stare_anunt"] or ""), reverse=True)
 
     # Verificarea totalurilor: suma pe județe (inclusiv „necunoscut”) = totalul general.
@@ -273,6 +306,7 @@ def main():
             "suma_pe_judete": round(sum(pe_judet.values()), 2),
             "diferenta": dif,
             "fara_judet": sum(1 for r in recs if not r["judet"]),
+            "judet_din_anaf": sum(1 for r in recs if (r.get("judet_sursa") or "").startswith("ANAF")),
             "fara_valoare_estimata": sum(1 for r in recs if r["valoare_estimata"] is None),
         },
         "nota": "Date orientative; verificați anunțul original în SEAP.",

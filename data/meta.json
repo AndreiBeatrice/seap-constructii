@@ -24,7 +24,8 @@
     "valoare_estimata_totala": 15290484283.56,
     "suma_pe_judete": 15290484283.56,
     "diferenta": 0.0,
-    "fara_judet": 871,
+    "fara_judet": 0,
+    "judet_din_anaf": 871,
     "fara_valoare_estimata": 0
   },
   "nota": "Date orientative; verificați anunțul original în SEAP."

@@ -52,7 +52,7 @@
     rows.forEach((r, i) => {
       const y = top + i * rowH;
       const w = Math.max(2, (r.value / max) * plotW);
-      const lab = r.label.length > 30 ? r.label.slice(0, 29) + "…" : r.label;
+      const lab = r.label.length > 26 ? r.label.slice(0, 25) + "…" : r.label;
       el("text", { x: labelW - 8, y: y + rowH / 2 + 4, "text-anchor": "end", class: "lbl" }, svg).textContent = lab;
       // bară subțire, capăt rotunjit
       el("rect", { x: labelW, y: y + 6, width: w, height: rowH - 12, rx: 3, class: "bar" }, svg);

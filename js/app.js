@@ -183,8 +183,11 @@
     });
     const key = state.metric === "valoare" ? "v" : "n";
     const vals = Object.values(agg).map(a => a[key]).filter(v => v > 0);
-    const max = vals.length ? Math.max(...vals) : 0;
-    const clasa = v => (!v || !max ? -1 : Math.min(4, Math.floor((v / max) * 5 - 1e-9)));
+    // clase după rang (cincimi): fiecare culoare grupează ~1/5 din județele cu date,
+    // ca un singur județ foarte mare (București) să nu aplatizeze restul hărții
+    const ordonate = vals.slice().sort((x, y) => x - y);
+    const max = ordonate.length ? ordonate[ordonate.length - 1] : 0;
+    const clasa = v => (!v || !max ? -1 : Math.min(4, Math.floor((ordonate.indexOf(v) / ordonate.length) * 5)));
     window.JUDETE.forEach(([cod, nume, c, r]) => {
       const a = agg[cod];
       const k = a ? clasa(a[key]) : -1;
@@ -202,12 +205,11 @@
       map.appendChild(b);
     });
     $("map-legend").innerHTML = max
-      ? `<span>mic</span>${[0, 1, 2, 3, 4].map(i => `<i style="background:var(--seq-${i})"></i>`).join("")}<span>mare</span>
+      ? `<span>cele mai mici 20%</span>${[0, 1, 2, 3, 4].map(i => `<i style="background:var(--seq-${i})"></i>`).join("")}<span>cele mai mari 20%</span>
          <i style="background:var(--na)"></i><span>date indisponibile</span>`
       : "";
-    $("map-note").textContent = fara
-      ? `${nf.format(fara)} proceduri din selecție nu au județul în datele colectate (exportul/lista publică SEAP nu îl include); ele nu apar pe hartă, dar sunt incluse în totaluri ca „necunoscut”.`
-      : "";
+    $("map-note").textContent = "Județul este cel al sediului autorității contractante, preluat din registrul public ANAF după CUI; locul efectiv al lucrării poate fi altul (de ex. companiile naționale cu sediul în București)." +
+      (fara ? ` ${nf.format(fara)} proceduri din selecție nu au județ și apar în totaluri ca „necunoscut”.` : "");
   }
   // folosit de hartă: înregistrarea trece toate filtrele în afară de județ?
   function passesExceptJudet(r) {
@@ -350,7 +352,7 @@
       <h2 id="d-title" style="border:0;font-size:1.2rem">${v(r.obiect)}</h2>
       <dl class="fields">
         <dt>Autoritate contractantă</dt><dd>${v(r.autoritate)}${r.cui_autoritate ? ` (CUI ${esc(r.cui_autoritate)})` : ""}</dd>
-        <dt>Județ</dt><dd>${v(r.judet)}</dd>
+        <dt>Județ</dt><dd>${v(r.judet)}${r.judet_sursa ? `<br><small class="na">sursa: ${esc(r.judet_sursa)}</small>` : ""}</dd>
         <dt>Cod CPV</dt><dd>${v(r.cpv)} – ${v(r.cpv_denumire)}</dd>
         <dt>Subdomeniu (clasificare proprie)</dt><dd>${v(r.subdomeniu)}</dd>
         <dt>Tip contract</dt><dd>${v(r.tip_contract)}</dd>

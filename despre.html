@@ -47,6 +47,7 @@
     <ul>
       <li><strong>Sursa:</strong> SEAP/SICAP, <a href="https://e-licitatie.ro/pub/notices/contract-notices/list/0/0" target="_blank" rel="noopener">e-licitatie.ro – anunțuri de participare</a>. Datele provin din exportul CSV al listei publice și, unde a fost posibil, din lista publică JSON a aceleiași pagini.</li>
       <li><strong>Filtre:</strong> codul CPV principal începe cu 45 sau 71. Restul înregistrărilor din export sunt respinse cu motivul „CPV în afara 45/71”.</li>
+      <li><strong>Județ:</strong> asocierea CUI-ului autorității cu județul sediului social din serviciul public ANAF (<code>webservicesp.anaf.ro</code>), păstrată în <code>data/raw/anaf_judete.json</code>. Nu este o estimare.</li>
       <li><strong>Deduplicare:</strong> după tipul anunțului și numărul anunțului (de ex. <code>CN1098466</code>).</li>
       <li><strong>Subdomenii:</strong> clasificare proprie după prefixul CPV (de ex. 45233 = drumuri, 4521 = clădiri, 71520 = supraveghere). Codurile generale (45000000, 71000000) intră la „alte lucrări” sau „alte servicii”.</li>
       <li><strong>Valori:</strong> valoarea estimată din anunț, în RON, așa cum o publică SEAP. Nu se face nicio estimare sau conversie.</li>
@@ -59,7 +60,7 @@
     <h2 id="limitari">Limitări</h2>
     <ul>
       <li><strong>Acoperire parțială.</strong> Setul actual nu acoperă toată perioada cerută (2024–2026), ci perioada afișată pe pagina principală. Colectarea completă a fost întreruptă de restricția de acces SEAP.</li>
-      <li><strong>Fără județ.</strong> Exportul și lista publică nu conțin județul autorității, așa că harta afișează „date indisponibile”. Județul nu a fost dedus din titlu, pentru că asta ar fi fost o estimare.</li>
+      <li><strong>Județul este al sediului autorității.</strong> SEAP nu include județul în export. L-am preluat din registrul public ANAF, după CUI-ul autorității (<code>scripts/judete_anaf.py</code>). Locul lucrării poate fi altul: companiile naționale (de ex. CNAIR, Compania Națională de Investiții) au sediul în București.</li>
       <li><strong>Fără câștigători.</strong> Câștigătorii și valorile contractelor apar doar în anunțurile de atribuire, care nu sunt încă incluse.</li>
       <li><strong>Fără link direct.</strong> Exportul CSV nu conține identificatorul intern al procedurii. Anunțul se găsește în SEAP după numărul său.</li>
       <li><strong>Valori nereprezentative ca medie.</strong> Acordurile-cadru au valori estimate maxime, uneori foarte mari, care pot domina totalurile.</li>
