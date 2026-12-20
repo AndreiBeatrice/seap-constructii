@@ -166,6 +166,8 @@ h2 { font-size: 1.45rem; margin: 0 0 1rem; display: flex; gap: .5rem; align-item
 .pcard h3 { font-size: 1rem; margin: 0; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .pcard .meta { font-size: .82rem; color: var(--ink-2); }
 .pcard .val { font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.pcard.atr { border-top-color: var(--antracit); }
+.pcard small.na, #d-title small.na { font-weight: 400; font-size: .78rem; }
 .tags { display: flex; flex-wrap: wrap; gap: .3rem; }
 .tag { font-size: .72rem; padding: .1rem .45rem; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); }
 .tag.st { background: var(--antracit); color: var(--galben); border-color: var(--antracit); }

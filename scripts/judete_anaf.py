@@ -35,9 +35,14 @@ def judet_din(found):
 
 
 def main():
-    recs = json.loads((ROOT / "data" / "proceduri.json").read_text(encoding="utf-8"))
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from build_data import citeste_compact
+    recs = citeste_compact()
     cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
-    cuis = sorted({r["cui_autoritate"] for r in recs if r.get("cui_autoritate")} - set(cache))
+    # doar autoritățile fără județ (cele din rapoartele 2024 T1–T3 îl au deja în sursă)
+    cuis = sorted({r["cui_autoritate"] for r in recs
+                   if r.get("cui_autoritate") and not r.get("judet") and str(r["cui_autoritate"]).isdigit()} - set(cache))
     print(f"CUI-uri de căutat: {len(cuis)} (în cache: {len(cache)})")
     azi = date.today().isoformat()
     for i in range(0, len(cuis), 100):

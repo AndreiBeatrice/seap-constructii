@@ -28,17 +28,19 @@
   </header>
 
   <div class="disclaimer" role="note">
-    <strong>Date orientative</strong>, colectate din SEAP la <span data-meta="data_colectarii">…</span>; verificați anunțul original.
+    <strong>Date orientative</strong> din SEAP, actualizate la <span data-meta="data_colectarii">…</span>; verificați anunțul original. Octombrie 2026 lipsește încă din sursele publice.
   </div>
 
   <main id="continut">
     <section class="hero wrap">
       <p class="eyebrow">Achiziții publice · CPV 45 lucrări de construcții · CPV 71 arhitectură și inginerie</p>
       <h1>Ce construiește statul român?</h1>
-      <p class="lead">Anunțuri de participare publicate în SEAP/SICAP în perioada de mai jos, cu date reale exportate din secțiunea publică. Fiecare cifră duce la înregistrarea sursă.</p>
+      <p class="lead">Proceduri lansate (anunțuri de participare) și contracte atribuite (anunțuri de atribuire) din SEAP/SICAP, din ianuarie 2024 până azi, din rapoartele publice de pe data.gov.ro și din exporturile e-licitatie.ro. Fiecare cifră duce la înregistrarea sursă.</p>
       <div class="stats">
-        <div class="stat"><span class="stat-num" id="st-nr">–</span><span class="stat-lbl">proceduri în selecție</span></div>
-        <div class="stat"><span class="stat-num" id="st-val">–</span><span class="stat-lbl">valoare estimată (RON)</span></div>
+        <div class="stat"><span class="stat-num" id="st-nr">–</span><span class="stat-lbl">proceduri lansate în selecție</span></div>
+        <div class="stat"><span class="stat-num" id="st-val">–</span><span class="stat-lbl">valoare estimată a procedurilor (RON)</span></div>
+        <div class="stat"><span class="stat-num" id="st-ctr-nr">–</span><span class="stat-lbl">contracte atribuite în selecție</span></div>
+        <div class="stat"><span class="stat-num" id="st-ctr">–</span><span class="stat-lbl">valoarea contractelor (RON, fără plafoane de acord-cadru)</span></div>
         <div class="stat"><span class="stat-num" id="st-per">–</span><span class="stat-lbl">perioadă acoperită</span></div>
         <div class="stat"><span class="stat-num" id="st-col">–</span><span class="stat-lbl">data colectării</span></div>
       </div>
@@ -58,7 +60,7 @@
         <label>Subdomeniu<select id="f-sub"><option value="">Toate</option></select></label>
         <label>Procedură<select id="f-proc"><option value="">Toate</option></select></label>
         <label>Stare<select id="f-stare"><option value="">Toate</option></select></label>
-        <label>Tip anunț<select id="f-tip"><option value="">Toate</option><option value="participare">participare</option><option value="atribuire">atribuire</option></select></label>
+        <label>Tip anunț<select id="f-tip"><option value="">Toate</option><option value="participare">participare (proceduri lansate)</option><option value="atribuire">atribuire (contracte)</option></select></label>
         <label>Valoare min. (RON)<input id="f-vmin" type="number" min="0" step="1000" inputmode="numeric"></label>
         <label>Valoare max. (RON)<input id="f-vmax" type="number" min="0" step="1000" inputmode="numeric"></label>
         <div class="filter-actions"><button id="f-reset" class="btn" type="button">Resetează filtrele</button></div>
@@ -87,12 +89,12 @@
     <section id="grafice" class="wrap block">
       <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Grafice</h2>
       <div class="charts">
-        <figure class="card chart"><figcaption>Valoare estimată pe județ (top 15)</figcaption><div id="ch-judet"></div></figure>
-        <figure class="card chart"><figcaption>Evoluție lunară – număr de proceduri</figcaption><div id="ch-luna"></div></figure>
-        <figure class="card chart"><figcaption>Top autorități contractante (valoare estimată)</figcaption><div id="ch-aut"></div></figure>
-        <figure class="card chart"><figcaption>Top câștigători (valoare contract)</figcaption><div id="ch-cast"></div></figure>
-        <figure class="card chart"><figcaption>Distribuția pe tipuri de procedură (număr)</figcaption><div id="ch-proc"></div></figure>
-        <figure class="card chart"><figcaption>Subdomenii CPV (număr)</figcaption><div id="ch-sub"></div></figure>
+        <figure class="card chart"><figcaption id="ch-judet-cap">Valoare estimată pe județ (top 15)</figcaption><div id="ch-judet"></div></figure>
+        <figure class="card chart"><figcaption id="ch-luna-cap">Evoluție lunară – număr de proceduri</figcaption><div id="ch-luna"></div></figure>
+        <figure class="card chart"><figcaption>Top autorități contractante (valoare estimată a procedurilor)</figcaption><div id="ch-aut"></div></figure>
+        <figure class="card chart"><figcaption>Top câștigători (valoarea contractelor, fără plafoane de acord-cadru)</figcaption><div id="ch-cast"></div></figure>
+        <figure class="card chart"><figcaption>Distribuția pe tipuri de procedură (număr de anunțuri)</figcaption><div id="ch-proc"></div></figure>
+        <figure class="card chart"><figcaption>Subdomenii CPV (număr de anunțuri)</figcaption><div id="ch-sub"></div></figure>
       </div>
       <p class="note" id="check-note"></p>
     </section>
@@ -122,7 +124,7 @@
   <footer class="site-footer">
     <div class="tape" aria-hidden="true"></div>
     <div class="wrap">
-      <p>Sursa: SEAP/SICAP (e-licitatie.ro), liste publice. Proiect de curs „Utilizarea inteligenței artificiale”. Date orientative; verificați anunțul original. <a href="despre.html#metodologie">Metodologie și surse</a></p>
+      <p>Sursa: SEAP/SICAP – rapoartele „Achiziții publice” de pe data.gov.ro și exporturi publice din e-licitatie.ro. Proiect de curs „Utilizarea inteligenței artificiale”. Date orientative; verificați anunțul original. <a href="despre.html#metodologie">Metodologie și surse</a></p>
     </div>
   </footer>
   <script src="js/judete.js"></script>

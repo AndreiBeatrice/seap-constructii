@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """
-Construiește data/*.json pentru site din paginile brute din data/raw/.
+Construiește data/*.json pentru site din sursele brute din data/raw/.
 
-Pași: citește data/raw/{cn,ca}/*.json -> păstrează doar CPV 45* și 71*
--> normalizează câmpurile -> elimină datele personale -> deduplică
--> verifică totalurile -> scrie:
-   data/proceduri.json   înregistrările normalizate (fiecare cu fișierul sursă)
-   data/respinse.json    înregistrările respinse și motivul
-   data/meta.json        data colectării, sursa, filtre, număr, perioadă, verificări
+Surse (în ordinea priorității; la duplicat se păstrează prima):
+  1. data/raw/datagov/*   rapoartele trimestriale „Achiziții publice” de pe data.gov.ro
+                          (anunțuri de inițiere + contracte), 2024 T1 – 2026 T3; vezi scripts/datagov.py
+  2. data/raw/{cn,ca}/*.json  pagini din listele publice SEAP (colectare lentă, scripts/collect_seap.py)
+  3. data/raw/export/*.csv    exporturi CSV făcute manual din e-licitatie.ro
+
+Pași: citește -> păstrează doar CPV 45* și 71* -> normalizează câmpurile -> elimină datele personale
+-> deduplică -> completează județul (ANAF, după CUI) -> verifică totalurile -> scrie:
+   data/proceduri.json   înregistrările, în format compact (vezi scrie_compact); fiecare are sursa exactă
+   data/respinse.json    înregistrările CPV 45/71 respinse și motivul
+                         (rândurile cu alt CPV din rapoartele data.gov.ro sunt doar numărate în meta.json)
+   data/meta.json        data colectării, surse, filtre, număr, perioadă, verificări
 Nu estimează nimic: un câmp absent rămâne null („date indisponibile” pe site).
 """
 import csv
@@ -17,6 +23,9 @@ import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import datagov  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -230,10 +239,165 @@ def din_csv(rand, sursa):
     }
 
 
-def main():
+def curata_cpv_den(v):
+    s = datagov.text(v)
+    return re.sub(r"\s*\(Rev\.2\)\s*$", "", s).strip() or None if s else None
+
+
+def gol_rec(**kv):
+    """Înregistrare cu toate câmpurile, null implicit."""
+    rec = dict.fromkeys(CAMPURI)
+    rec.update(kv)
+    return rec
+
+
+def colecteaza_datagov(procesate, respinse, alt_cpv, randuri_citite):
+    """Rapoartele data.gov.ro: întâi anunțurile de inițiere, apoi contractele (anunțuri de atribuire)."""
+    T, Z, C, S = datagov.text, datagov.zi, datagov.cod, datagov.suma
+    titluri = {}
+    for fis, _ in datagov.FISIERE:
+        if not fis.startswith("initiere_"):
+            continue
+        for foaie, nr, d in datagov.randuri(fis):
+            randuri_citite[fis] += 1
+            sursa = f"data/raw/datagov/{fis}#{foaie}!rândul {nr}"
+            cpv = datagov.cpv8(d.get("cpv"))
+            if not cpv:
+                respinse.append({"sursa": sursa, "motiv": "cod CPV lipsă"}); continue
+            if not cpv.startswith(("45", "71")):
+                alt_cpv[fis] += 1; continue
+            nr_anunt = T(d.get("nr_initiere"))
+            if not nr_anunt:
+                respinse.append({"sursa": sursa, "motiv": "număr anunț lipsă"}); continue
+            rid = f"cn-{nr_anunt}"
+            if rid in procesate:
+                # rapoartele din 2026 T3 au câte un rând pe lot: păstrăm procedura o singură dată
+                if procesate[rid]["sursa"].split("#")[0] != sursa.split("#")[0]:
+                    respinse.append({"sursa": sursa, "motiv": f"duplicat al {procesate[rid]['sursa']}"})
+                continue
+            data_pub = Z(d.get("data_publicare"))
+            moneda = (T(d.get("moneda")) or "RON").upper()
+            jud = T(d.get("judet"))
+            rec = gol_rec(
+                tip_anunt="participare", nr_anunt=nr_anunt,
+                autoritate=curata_text(T(d.get("autoritate"))), cui_autoritate=C(d.get("cui")),
+                judet=nume_judet(jud) if jud else None,
+                judet_sursa="data.gov.ro – județul autorității, din raportul SEAP" if jud else None,
+                obiect=curata_text(T(d.get("denumire"))), cpv=cpv, cpv_denumire=curata_cpv_den(d.get("denumire_cpv")),
+                subdomeniu=subdomeniu(cpv), tip_contract=T(d.get("tip_contract")), procedura=T(d.get("tip_procedura")),
+                # valoarea se păstrează doar când moneda declarată este RON (altfel: „date indisponibile”)
+                valoare_estimata=S(d.get("valoare_estimata")) if moneda == "RON" else None,
+                luna_publicare=data_pub[:7] if data_pub else None, data_publicare=data_pub,
+                stare={"Suspended": "Suspendata"}.get(T(d.get("stare")), T(d.get("stare"))), sursa=sursa)
+            if not rec["luna_publicare"]:
+                respinse.append({"sursa": sursa, "motiv": "dată publicare lipsă"}); continue
+            procesate[rid] = rec
+            titluri[nr_anunt] = rec["obiect"]
+
+    pe_cheie, pe_lot = {}, Counter()
+    for fis, _ in datagov.FISIERE:
+        if not fis.startswith("contracte_"):
+            continue
+        for foaie, nr, d in datagov.randuri(fis):
+            randuri_citite[fis] += 1
+            sursa = f"data/raw/datagov/{fis}#{foaie}!rândul {nr}"
+            cpv = datagov.cpv8(d.get("cpv"))
+            if not cpv:
+                respinse.append({"sursa": sursa, "motiv": "cod CPV lipsă"}); continue
+            if not cpv.startswith(("45", "71")):
+                alt_cpv[fis] += 1; continue
+            nr_atr = T(d.get("nr_atribuire"))
+            data_atr = Z(d.get("data_atribuire"))
+            if not nr_atr or not data_atr:
+                respinse.append({"sursa": sursa, "motiv": "număr sau dată a anunțului de atribuire lipsă"}); continue
+            lot = T(d.get("nr_lot")) or "1"
+            val = S(d.get("valoare_contract"))
+            nr_ctr, data_ctr = T(d.get("nr_contract")), Z(d.get("data_contract"))
+            # un contract = (anunț de atribuire, lot, număr contract, data contractului, valoare);
+            # rândurile cu aceeași cheie sunt membrii asocierii câștigătoare (fiecare cu valoarea totală)
+            cheie = (nr_atr, lot, nr_ctr, data_ctr, val)
+            nume, wcui = castigator_public(T(d.get("ofertant")), C(d.get("cui_ofertant")))
+            rec = pe_cheie.get(cheie)
+            if rec is not None:
+                if nume and (nume, wcui) not in rec["_c"]:
+                    rec["_c"].append((nume, wcui))
+                if rec["sursa"].split("#")[0] != sursa.split("#")[0]:
+                    # același contract, raportat din nou într-un raport din alt trimestru
+                    respinse.append({"sursa": sursa, "motiv": f"duplicat al {rec['sursa']} (republicare în alt raport trimestrial)"})
+                continue
+            nr_ini = T(d.get("nr_initiere"))
+            rec = gol_rec(
+                tip_anunt="atribuire", nr_anunt=nr_atr, nr_initiere=nr_ini,
+                autoritate=curata_text(T(d.get("autoritate"))), cui_autoritate=C(d.get("cui")),
+                obiect=titluri.get(nr_ini), cpv=cpv, cpv_denumire=curata_cpv_den(d.get("denumire_cpv")),
+                subdomeniu=subdomeniu(cpv), tip_contract=T(d.get("tip_contract")), procedura=T(d.get("tip_procedura")),
+                luna_publicare=data_atr[:7], data_publicare=data_atr, data_contract=data_ctr, nr_contract=nr_ctr,
+                stare="Atribuita", valoare_contract=val, acord_cadru=T(d.get("acord_cadru")), nr_lot=lot,
+                sursa=sursa)
+            rec["_c"] = [(nume, wcui)] if nume else []
+            pe_cheie[cheie] = rec
+            pe_lot[(nr_atr, lot)] += 1
+    vazut = Counter()
+    for (nr_atr, lot, *_), rec in pe_cheie.items():
+        vazut[(nr_atr, lot)] += 1
+        k = vazut[(nr_atr, lot)]
+        rid = f"ca-{nr_atr}-L{lot}" + (f"-{k}" if pe_lot[(nr_atr, lot)] > 1 else "")
+        c = rec.pop("_c")
+        rec["castigator"] = " + ".join(n for n, _ in c) or None
+        rec["cui_castigator"] = ", ".join(x for _, x in c if x) or None
+        procesate[rid] = rec
+
+
+# Format compact pentru data/proceduri.json (≈ 70.000 de înregistrări):
+#   {"format": "coloane-v1", "campuri": [...], "dictionare": {camp: [valori]}, "randuri": [[...], ...]}
+# Câmpurile din DICTIONAR sunt scrise ca index în lista lor; rândurile își pierd valorile null de la coadă.
+# js/app.js reface obiectele obișnuite (vezi expand() în load()).
+CAMPURI = ["tip_anunt", "nr_anunt", "nr_initiere", "autoritate", "cui_autoritate", "judet", "judet_sursa", "obiect",
+           "cpv", "cpv_denumire", "subdomeniu", "tip_contract", "procedura", "valoare_estimata", "luna_publicare",
+           "data_publicare", "data_stare_anunt", "termen", "stare", "castigator", "cui_castigator", "valoare_contract",
+           "acord_cadru", "data_contract", "nr_contract", "nr_lot", "id_procedura", "link", "sursa"]
+DICTIONAR = {"tip_anunt", "autoritate", "cui_autoritate", "judet", "judet_sursa", "cpv", "cpv_denumire", "subdomeniu",
+             "tip_contract", "procedura", "stare", "castigator", "acord_cadru", "sursa_fisier"}
+
+
+def scrie_compact(recs, path):
+    campuri = [c for c in CAMPURI if c != "sursa"] + ["sursa_fisier", "sursa_loc"]
+    dict_idx = {c: {} for c in DICTIONAR}
+    randuri = []
+    for r in recs:
+        r = dict(r)
+        r["sursa_fisier"], _, r["sursa_loc"] = (r.get("sursa") or "").partition("#")
+        rand = []
+        for c in campuri:
+            v = r.get(c)
+            if isinstance(v, float):
+                v = int(v) if v.is_integer() else round(v, 2)
+            if c in DICTIONAR and v is not None:
+                v = dict_idx[c].setdefault(v, len(dict_idx[c]))
+            rand.append(v)
+        while rand and rand[-1] is None:
+            rand.pop()
+        randuri.append(rand)
+    out = {"format": "coloane-v1", "campuri": campuri,
+           "dictionare": {c: list(m) for c, m in dict_idx.items()}, "randuri": randuri}
+    path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def colecteaza():
+    """Citește toate sursele; întoarce (procesate, respinse, collected, alt_cpv, randuri_citite)."""
     procesate, respinse = {}, []
     collected = []
     filtre = []
+    alt_cpv, randuri_citite = Counter(), Counter()
+
+    if datagov.lipsa():
+        print(f"Lipsesc fișierele data.gov.ro: {', '.join(datagov.lipsa())}. Rulați întâi: python scripts/datagov.py",
+              file=sys.stderr)
+        sys.exit(1)
+    colecteaza_datagov(procesate, respinse, alt_cpv, randuri_citite)
+    man = json.loads(datagov.MANIFEST.read_text(encoding="utf-8")) if datagov.MANIFEST.exists() else {}
+    collected += [v.get("descarcat") for v in man.values()]
+
     for kind in ("cn", "ca"):
         for f in sorted((RAW / kind).glob("*.json")):
             page = json.loads(f.read_text(encoding="utf-8"))
@@ -268,32 +432,76 @@ def main():
                     respinse.append({"sursa": rec["sursa"], "motiv": f"duplicat al {procesate[rec['id']]['sursa']}"}); continue
                 procesate[rec["id"]] = rec
 
-    # Județul: din cache-ul ANAF (sediul social al autorității, după CUI) – vezi scripts/judete_anaf.py
+    return procesate, respinse, collected, alt_cpv, randuri_citite
+
+
+def verifica(recs, camp):
+    """Suma pe județe (inclusiv „necunoscut”) trebuie să fie egală cu totalul general."""
+    total = sum(r.get(camp) or 0 for r in recs)
+    pe_judet = defaultdict(float)
+    for r in recs:
+        pe_judet[r.get("judet") or "necunoscut"] += r.get(camp) or 0
+    dif = round(total - sum(pe_judet.values()), 2) + 0.0
+    return round(total, 2), round(sum(pe_judet.values()), 2), (0.0 if abs(dif) < 0.01 else dif)
+
+
+def citeste_compact(path=OUT / "proceduri.json"):
+    """data/proceduri.json (format coloane-v1) -> listă de dicționare obișnuite."""
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    C, D = d["campuri"], d["dictionare"]
+    recs = []
+    for r in d["randuri"]:
+        o = {c: (r[i] if i < len(r) else None) for i, c in enumerate(C)}
+        for c, vals in D.items():
+            if o.get(c) is not None:
+                o[c] = vals[o[c]]
+        recs.append(o)
+    return recs
+
+
+def main():
+    procesate, respinse, collected, alt_cpv, randuri_citite = colecteaza()
+
+    # Județul: din raportul data.gov.ro când există (2024 T1–T3), altfel din cache-ul ANAF
+    # (sediul social al autorității, după CUI) – vezi scripts/judete_anaf.py
     anaf_f = RAW / "anaf_judete.json"
     anaf = json.loads(anaf_f.read_text(encoding="utf-8")) if anaf_f.exists() else {}
     for r in procesate.values():
-        if not r["judet"] and r["cui_autoritate"] and (anaf.get(r["cui_autoritate"]) or {}).get("judet"):
+        if not r.get("judet") and r.get("cui_autoritate") and (anaf.get(r["cui_autoritate"]) or {}).get("judet"):
             r["judet"] = nume_judet(anaf[r["cui_autoritate"]]["judet"])
             r["judet_sursa"] = "ANAF – județul sediului autorității (după CUI)"
-        elif r["judet"]:
-            r["judet_sursa"] = "SEAP"
+        elif r.get("judet"):
+            r["judet_sursa"] = r.get("judet_sursa") or "SEAP"
         else:
             r["judet_sursa"] = None
 
-    recs = sorted(procesate.values(), key=lambda r: (r["luna_publicare"], r["data_stare_anunt"] or ""), reverse=True)
+    recs = sorted(procesate.values(), key=lambda r: (r.get("data_publicare") or r["luna_publicare"] or ""), reverse=True)
 
-    # Verificarea totalurilor: suma pe județe (inclusiv „necunoscut”) = totalul general.
-    total = sum(r["valoare_estimata"] or 0 for r in recs)
-    pe_judet = defaultdict(float)
-    for r in recs:
-        pe_judet[r["judet"] or "necunoscut"] += r["valoare_estimata"] or 0
-    dif = round(total - sum(pe_judet.values()), 2) + 0.0
-    dif = 0.0 if abs(dif) < 0.01 else dif
+    total, suma_j, dif = verifica(recs, "valoare_estimata")
+    total_c, suma_jc, dif_c = verifica(recs, "valoare_contract")
+    atrib = [r for r in recs if r["tip_anunt"] == "atribuire"]
+    pe_acord = defaultdict(float)
+    for r in atrib:
+        pe_acord[r.get("acord_cadru") or "necunoscut"] += r.get("valoare_contract") or 0
 
     date = [r["luna_publicare"] for r in recs]
+    man = json.loads(datagov.MANIFEST.read_text(encoding="utf-8")) if datagov.MANIFEST.exists() else {}
     meta = {
         "data_colectarii": max(c for c in collected if c)[:10] if collected else None,
-        "sursa": "SEAP/SICAP – e-licitatie.ro, liste publice de anunțuri (participare și atribuire)",
+        "sursa": "SEAP/SICAP, prin rapoartele trimestriale „Achiziții publice” de pe data.gov.ro "
+                 "(2024 T1 – 2026 T3) și exporturi din e-licitatie.ro (din 2 noiembrie 2026)",
+        "surse": [
+            {"nume": "data.gov.ro – Achiziții publice 2024, 2025, 2026 (Agenția pentru Agenda Digitală a României)",
+             "acopera": "anunțuri de inițiere și contracte, 01.01.2024 – 30.09.2026",
+             "fisiere": {k: {"url": v["url"], "sha256": v["sha256"], "set_de_date": v["set_de_date"]} for k, v in sorted(man.items())}},
+            {"nume": "e-licitatie.ro – export CSV „Anunțuri de participare”",
+             "acopera": "anunțuri de participare, 02.11.2026 – 20.12.2026",
+             "fisiere": sorted(str(f.relative_to(ROOT)) for f in (RAW / "export").glob("*.csv"))},
+        ],
+        "lipsuri": [
+            "Octombrie 2026 (01.10 – 01.11.2026): raportul pe T4 2026 nu este încă publicat pe data.gov.ro.",
+            "Anunțurile de atribuire după 30.09.2026 nu sunt încă incluse.",
+        ],
         "filtre": {"cpv": ["45* (lucrări de construcții)", "71* (arhitectură, inginerie, proiectare, supraveghere)"],
                    "perioada_ceruta": "de la 2024-01-01 până la data colectării"},
         "inregistrari": len(recs),
@@ -301,28 +509,39 @@ def main():
         "perioada_acoperita": {"de_la": min(date) if date else None, "pana_la": max(date) if date else None},
         "respinse": len(respinse),
         "motive_respingere": dict(Counter(r["motiv"].split(" (")[0].split(" al ")[0] for r in respinse)),
+        "datagov_randuri_citite": dict(sorted(randuri_citite.items())),
+        "datagov_cpv_in_afara_45_71": dict(sorted(alt_cpv.items())),
         "verificari": {
-            "valoare_estimata_totala": round(total, 2),
-            "suma_pe_judete": round(sum(pe_judet.values()), 2),
+            "valoare_estimata_totala": total,
+            "suma_pe_judete": suma_j,
             "diferenta": dif,
-            "fara_judet": sum(1 for r in recs if not r["judet"]),
+            "valoare_contracte_totala": total_c,
+            "valoare_contracte_suma_pe_judete": suma_jc,
+            "valoare_contracte_diferenta": dif_c,
+            "valoare_contracte_pe_tip_acord": {k: round(v, 2) for k, v in sorted(pe_acord.items())},
+            "fara_judet": sum(1 for r in recs if not r.get("judet")),
             "judet_din_anaf": sum(1 for r in recs if (r.get("judet_sursa") or "").startswith("ANAF")),
-            "fara_valoare_estimata": sum(1 for r in recs if r["valoare_estimata"] is None),
+            "judet_din_datagov": sum(1 for r in recs if (r.get("judet_sursa") or "").startswith("data.gov.ro")),
+            "participare_fara_valoare_estimata": sum(1 for r in recs if r["tip_anunt"] == "participare" and r.get("valoare_estimata") is None),
+            "atribuire_fara_valoare_contract": sum(1 for r in atrib if r.get("valoare_contract") is None),
         },
         "nota": "Date orientative; verificați anunțul original în SEAP.",
     }
 
     OUT.mkdir(exist_ok=True)
-    (OUT / "proceduri.json").write_text(json.dumps(recs, ensure_ascii=False, indent=1), encoding="utf-8")
-    (OUT / "respinse.json").write_text(json.dumps(respinse, ensure_ascii=False, indent=1), encoding="utf-8")
+    scrie_compact(recs, OUT / "proceduri.json")
+    (OUT / "respinse.json").write_text(json.dumps(respinse, ensure_ascii=False, indent=0), encoding="utf-8")
     (OUT / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"Înregistrări păstrate: {len(recs)}")
+    print(f"Înregistrări păstrate: {len(recs)} {meta['pe_tip_anunt']}")
     print(f"Respinse: {len(respinse)}")
     for motiv, n in meta["motive_respingere"].items():
         print(f"  - {motiv}: {n}")
-    print(f"Verificare total: {total:,.2f} RON vs. suma pe județe {sum(pe_judet.values()):,.2f} RON -> diferență {dif}")
-    if dif != 0:
+    print(f"Rânduri data.gov.ro cu CPV în afara 45/71 (doar numărate): {sum(alt_cpv.values())}")
+    print(f"Verificare valoare estimată: {total:,.2f} RON vs. suma pe județe {suma_j:,.2f} RON -> diferență {dif}")
+    print(f"Verificare valoare contracte: {total_c:,.2f} RON vs. suma pe județe {suma_jc:,.2f} RON -> diferență {dif_c}")
+    print(f"Fără județ: {meta['verificari']['fara_judet']}")
+    if dif != 0 or dif_c != 0:
         print("ATENȚIE: totalurile nu se potrivesc!", file=sys.stderr)
         sys.exit(1)
 

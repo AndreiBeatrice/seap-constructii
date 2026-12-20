@@ -1,2 +1,6 @@
 __pycache__/
 *.tmp
+# rapoartele originale data.gov.ro (sute de MB); se descarcă cu scripts/datagov.py, verificare prin manifest.json
+data/raw/datagov/*.xls
+data/raw/datagov/*.xlsx
+data/raw/datagov/*.ods

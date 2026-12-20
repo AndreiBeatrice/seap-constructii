@@ -24,7 +24,7 @@
       </nav>
     </div>
   </header>
-  <div class="disclaimer" role="note"><strong>Date orientative</strong>, colectate din SEAP la <span id="dc">…</span>; verificați anunțul original.</div>
+  <div class="disclaimer" role="note"><strong>Date orientative</strong> din SEAP, actualizate la <span id="dc">…</span>; verificați anunțul original.</div>
 
   <main class="wrap prose">
     <section class="hero">
@@ -39,18 +39,26 @@
       <li><strong>Plan aprobat înainte de lucru.</strong> Asistentul a propus un plan în 5 rânduri și a așteptat confirmarea.</li>
       <li><strong>Test pe o singură lună.</strong> Asistentul a interogat lista publică SEAP pentru ianuarie 2024 și a raportat câmpurile disponibile. După câteva cereri, SEAP a afișat o pagină „Acces restricționat”. Conform regulii, asistentul s-a oprit și nu a ocolit protecția.</li>
       <li><strong>Export oficial din SEAP.</strong> Datele au fost exportate în format CSV din interfața publică SEAP, din browserul autoarei. Fișierul a fost salvat neschimbat în <code>data/raw/export/</code>.</li>
+      <li><strong>Date deschise pentru 2024–2026.</strong> Pentru restul perioadei, asistentul a găsit pe data.gov.ro rapoartele trimestriale „Achiziții publice”, publicate oficial pentru descărcare, în locul colectării din SEAP. Scriptul <code>scripts/datagov.py</code> le descarcă și le verifică prin amprenta SHA-256.</li>
       <li><strong>Procesare reproductibilă.</strong> Scriptul <code>scripts/build_data.py</code> filtrează CPV 45 și 71, deduplică și normalizează datele. Tot el elimină datele personale, verifică totalurile și raportează înregistrările respinse.</li>
       <li><strong>Site static.</strong> HTML, CSS și JavaScript simple, fără biblioteci externe, care citesc <code>data/*.json</code>.</li>
     </ol>
 
     <h2 id="metodologie">Metodologie și surse</h2>
     <ul>
-      <li><strong>Sursa:</strong> SEAP/SICAP, <a href="https://e-licitatie.ro/pub/notices/contract-notices/list/0/0" target="_blank" rel="noopener">e-licitatie.ro – anunțuri de participare</a>. Datele provin din exportul CSV al listei publice și, unde a fost posibil, din lista publică JSON a aceleiași pagini.</li>
-      <li><strong>Filtre:</strong> codul CPV principal începe cu 45 sau 71. Restul înregistrărilor din export sunt respinse cu motivul „CPV în afara 45/71”.</li>
-      <li><strong>Județ:</strong> asocierea CUI-ului autorității cu județul sediului social din serviciul public ANAF (<code>webservicesp.anaf.ro</code>), păstrată în <code>data/raw/anaf_judete.json</code>. Nu este o estimare.</li>
-      <li><strong>Deduplicare:</strong> după tipul anunțului și numărul anunțului (de ex. <code>CN1098466</code>).</li>
+      <li><strong>Surse:</strong>
+        <ul>
+          <li>01.01.2024 – 30.09.2026: rapoartele „Anunțuri de inițiere publicate” și „Contracte” din seturile <a href="https://data.gov.ro/dataset/achizitii-publice-2024" target="_blank" rel="noopener">Achiziții publice 2024</a>, <a href="https://data.gov.ro/dataset/achizitii-publice-2025" target="_blank" rel="noopener">2025</a> și <a href="https://data.gov.ro/dataset/achizitii-publice-2026" target="_blank" rel="noopener">2026</a>, publicate pe data.gov.ro de Agenția pentru Agenda Digitală a României (exporturi trimestriale din SEAP). Adresa și amprenta SHA-256 a fiecărui fișier sunt în <code>data/raw/datagov/manifest.json</code>.</li>
+          <li>02.11.2026 – 20.12.2026: exportul CSV al listei publice <a href="https://e-licitatie.ro/pub/notices/contract-notices/list/0/0" target="_blank" rel="noopener">e-licitatie.ro – anunțuri de participare</a>, în <code>data/raw/export/</code>.</li>
+        </ul></li>
+      <li><strong>Filtre:</strong> codul CPV principal începe cu 45 sau 71. Celelalte rânduri sunt respinse cu motivul „CPV în afara 45/71”. Din rapoartele data.gov.ro, care cuprind toate achizițiile, acestea sunt doar numărate în <code>data/meta.json</code>.</li>
+      <li><strong>Județ:</strong> pentru 2024 T1–T3, raportul data.gov.ro conține județul autorității. Pentru restul, CUI-ul autorității este asociat cu județul sediului social din serviciul public ANAF (<code>webservicesp.anaf.ro</code>), păstrat în <code>data/raw/anaf_judete.json</code>. Nu este o estimare.</li>
+      <li><strong>Deduplicare:</strong> procedurile după numărul anunțului de inițiere (de ex. <code>CN1098466</code>). În raportul pe T3 2026, rândurile pe loturi ale aceleiași proceduri sunt păstrate o singură dată.</li>
+      <li><strong>Contracte:</strong> o înregistrare de atribuire înseamnă un contract, identificat prin anunțul de atribuire, lot, numărul și data contractului și valoare. Membrii unei asocieri apar în raport pe rânduri separate, fiecare cu valoarea totală. Pe site ei apar împreună („A + B”), iar valoarea este numărată o singură dată. Același contract este raportat adesea din nou în trimestrele următoare. Aceste republicări sunt respinse ca duplicate, cu trimitere la prima apariție.</li>
+      <li><strong>Acorduri-cadru:</strong> valoarea unui acord-cadru este un plafon, nu o cheltuială. De aceea, totalurile de contracte și topul câștigătorilor numără doar contractele obișnuite și contractele subsecvente.</li>
+      <li><strong>Date:</strong> pentru contracte, data afișată este cea a publicării anunțului de atribuire. Unele contracte semnate înainte de 2024 au fost raportate abia în 2024–2026.</li>
       <li><strong>Subdomenii:</strong> clasificare proprie după prefixul CPV (de ex. 45233 = drumuri, 4521 = clădiri, 71520 = supraveghere). Codurile generale (45000000, 71000000) intră la „alte lucrări” sau „alte servicii”.</li>
-      <li><strong>Valori:</strong> valoarea estimată din anunț, în RON, așa cum o publică SEAP. Nu se face nicio estimare sau conversie.</li>
+      <li><strong>Valori:</strong> valoarea estimată din anunțul de participare și valoarea contractului din raportul de contracte, în RON, așa cum le publică SEAP. Nu se face nicio estimare sau conversie. Procedurile declarate în altă monedă (câteva zeci) apar cu „date indisponibile”.</li>
       <li><strong>Trasabilitate:</strong> fiecare înregistrare din <code>data/proceduri.json</code> are câmpul <code>sursa</code>, cu fișierul brut și rândul din care provine. Același câmp apare în fereastra de detaliu a fiecărei proceduri.</li>
       <li><strong>Verificarea totalurilor:</strong> suma valorilor pe județe (inclusiv „necunoscut”) este comparată cu totalul general, atât în script, cât și pe site.</li>
       <li><strong>Date personale:</strong> adresele de e-mail, numerele de telefon și CNP-urile valide (verificate cu cifra de control) sunt eliminate din texte. Numele câștigătorilor persoane fizice sau PFA sunt înlocuite.</li>
@@ -59,16 +67,17 @@
 
     <h2 id="limitari">Limitări</h2>
     <ul>
-      <li><strong>Acoperire parțială.</strong> Setul actual nu acoperă toată perioada cerută (2024–2026), ci perioada afișată pe pagina principală. Colectarea completă a fost întreruptă de restricția de acces SEAP.</li>
-      <li><strong>Județul este al sediului autorității.</strong> SEAP nu include județul în export. L-am preluat din registrul public ANAF, după CUI-ul autorității (<code>scripts/judete_anaf.py</code>). Locul lucrării poate fi altul: companiile naționale (de ex. CNAIR, Compania Națională de Investiții) au sediul în București.</li>
-      <li><strong>Fără câștigători.</strong> Câștigătorii și valorile contractelor apar doar în anunțurile de atribuire, care nu sunt încă incluse.</li>
-      <li><strong>Fără link direct.</strong> Exportul CSV nu conține identificatorul intern al procedurii. Anunțul se găsește în SEAP după numărul său.</li>
+      <li><strong>Octombrie 2026 lipsește.</strong> Raportul data.gov.ro pentru T4 2026 nu este încă publicat, iar exportul manual începe la 2 noiembrie 2026. Contractele atribuite după 30 septembrie 2026 nu sunt încă incluse.</li>
+      <li><strong>Județul este al autorității.</strong> Când nu apare în raport, județul este preluat din registrul public ANAF, după CUI-ul autorității (<code>scripts/judete_anaf.py</code>). Locul lucrării poate fi altul: companiile naționale (de ex. CNAIR, Compania Națională de Investiții) au sediul în București.</li>
+      <li><strong>Titlul contractelor.</strong> Raportul de contracte nu conține titlul procedurii. Îl preluăm din anunțul de inițiere când acesta e în perioada colectată. Altfel, cardul arată denumirea codului CPV, marcată „titlu indisponibil în sursă”.</li>
+      <li><strong>Fără termene pentru 2024 – septembrie 2026.</strong> Rapoartele data.gov.ro nu conțin termenul de depunere a ofertelor. Termenele apar doar pentru anunțurile din exportul e-licitatie.ro.</li>
+      <li><strong>Fără link direct.</strong> Sursele nu conțin identificatorul intern al procedurii. Anunțul se găsește în SEAP după numărul său.</li>
       <li><strong>Valori nereprezentative ca medie.</strong> Acordurile-cadru au valori estimate maxime, uneori foarte mari, care pot domina totalurile.</li>
       <li><strong>Date orientative.</strong> Datele pot fi modificate ulterior în SEAP (erate, anulări). Verificați întotdeauna anunțul original.</li>
     </ul>
 
     <h2 id="concluzii">Concluzii</h2>
-    <p>Cu un prompt bine structurat, asistentul AI a construit rapid un instrument complet: colector, procesare și site. Cele mai utile au fost regulile explicite: date reale, fără estimări, oprire la blocaje, trasabilitate și verificarea totalurilor. Ele au împiedicat completarea datelor lipsă cu valori inventate. Limita principală nu a fost tehnică, ci de acces la sursă: un portal public cu protecții împotriva colectării automate. Varianta corectă a fost exportul oficial, făcut manual.</p>
+    <p>Cu un prompt bine structurat, asistentul AI a construit rapid un instrument complet: colector, procesare și site. Cele mai utile au fost regulile explicite: date reale, fără estimări, oprire la blocaje, trasabilitate și verificarea totalurilor. Ele au împiedicat completarea datelor lipsă cu valori inventate. Limita principală nu a fost tehnică, ci de acces la sursă: un portal public cu protecții împotriva colectării automate. Soluția corectă nu a fost ocolirea protecției. Au fost exportul oficial, făcut manual, și rapoartele publicate de stat ca date deschise.</p>
 
     <h2 id="prompt">Promptul folosit</h2>
     <p>Textul complet se află în <a href="PROMPT.md">PROMPT.md</a>.</p>
@@ -77,7 +86,7 @@
 
   <footer class="site-footer">
     <div class="tape" aria-hidden="true"></div>
-    <div class="wrap"><p>Sursa: SEAP/SICAP (e-licitatie.ro). Date orientative; verificați anunțul original. <a href="index.html">Înapoi la date</a></p></div>
+    <div class="wrap"><p>Sursa: SEAP/SICAP – data.gov.ro și e-licitatie.ro. Date orientative; verificați anunțul original. <a href="index.html">Înapoi la date</a></p></div>
   </footer>
   <script>
     (function () {
@@ -94,9 +103,11 @@
         document.getElementById("dc").textContent = m.data_colectarii ? new Date(m.data_colectarii).toLocaleDateString("ro-RO") : "dată indisponibilă";
         const p = m.perioada_acoperita || {};
         document.getElementById("meta-box").textContent =
-          `Setul curent: ${m.inregistrari} înregistrări, luni acoperite ${p.de_la || "?"} – ${p.pana_la || "?"}; ` +
-          `${m.respinse} înregistrări respinse (${Object.entries(m.motive_respingere || {}).map(([k, v]) => k + ": " + v).join("; ")}); ` +
-          `verificare totaluri: diferență ${m.verificari ? m.verificari.diferenta : "?"} RON.`;
+          `Setul curent: ${m.inregistrari.toLocaleString("ro-RO")} înregistrări (${Object.entries(m.pe_tip_anunt || {}).map(([k, v]) => k + ": " + v.toLocaleString("ro-RO")).join(", ")}), luni acoperite ${p.de_la || "?"} – ${p.pana_la || "?"}; ` +
+          `${m.respinse.toLocaleString("ro-RO")} înregistrări respinse (${Object.entries(m.motive_respingere || {}).map(([k, v]) => k + ": " + v.toLocaleString("ro-RO")).join("; ")}); ` +
+          `rânduri din rapoartele data.gov.ro cu alt CPV, doar numărate: ${Object.values(m.datagov_cpv_in_afara_45_71 || {}).reduce((a, b) => a + b, 0).toLocaleString("ro-RO")}; ` +
+          `verificare totaluri pe județe: diferență ${m.verificari ? m.verificari.diferenta : "?"} RON (valoare estimată), ${m.verificari ? m.verificari.valoare_contracte_diferenta : "?"} RON (contracte). ` +
+          (m.lipsuri && m.lipsuri.length ? "Lipsuri: " + m.lipsuri.join(" ") : "");
       }).catch(() => { document.getElementById("dc").textContent = "dată indisponibilă"; });
     })();
   </script>

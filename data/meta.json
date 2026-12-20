@@ -1,6 +1,135 @@
 {
   "data_colectarii": "2026-12-20",
-  "sursa": "SEAP/SICAP – e-licitatie.ro, liste publice de anunțuri (participare și atribuire)",
+  "sursa": "SEAP/SICAP, prin rapoartele trimestriale „Achiziții publice” de pe data.gov.ro (2024 T1 – 2026 T3) și exporturi din e-licitatie.ro (din 2 noiembrie 2026)",
+  "surse": [
+    {
+      "nume": "data.gov.ro – Achiziții publice 2024, 2025, 2026 (Agenția pentru Agenda Digitală a României)",
+      "acopera": "anunțuri de inițiere și contracte, 01.01.2024 – 30.09.2026",
+      "fisiere": {
+        "contracte_2024T1.xls": {
+          "url": "https://data.gov.ro/dataset/ed84773a-06c6-4016-ad59-8f1d06b8ec1d/resource/24acca3c-2993-41a3-966b-ebb574df48c4/download/datagov-raport-contracte-publicate-t-i-2024.xls",
+          "sha256": "358bea639c83855e6ed11d2bb7cc0a2b1b22289635ef76cb1011a94f32751936",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2024"
+        },
+        "contracte_2024T2.xls": {
+          "url": "https://data.gov.ro/dataset/ed84773a-06c6-4016-ad59-8f1d06b8ec1d/resource/c5f1fefc-7940-47ff-ac08-8783ea6484cf/download/datagov-raport-contracte-publicate-t-ii-2024.xls",
+          "sha256": "4f7efea6c735099cb3e7af4dfce46a74fa6189a8d5f4dabc75814ea8ef2a0364",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2024"
+        },
+        "contracte_2024T3.xls": {
+          "url": "https://data.gov.ro/dataset/ed84773a-06c6-4016-ad59-8f1d06b8ec1d/resource/9844ef50-42f2-4e53-affb-402dad0044a0/download/datagov-raport-contracte-tiii.xls",
+          "sha256": "87bc79af43d171f9c82721c8a66521c4e2f4cec22f4a20f0801e53cecf42703f",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2024"
+        },
+        "contracte_2024T4.xlsx": {
+          "url": "https://data.gov.ro/dataset/ed84773a-06c6-4016-ad59-8f1d06b8ec1d/resource/429bccb5-055c-42d0-891d-922dc5197ca7/download/datagov-raport-contracte-t-iv_2024.xlsx",
+          "sha256": "3ca1829962276013c50b13629c896d126a743660c17bd4248448e9ee727651ea",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2024"
+        },
+        "contracte_2025T1.xlsx": {
+          "url": "https://data.gov.ro/dataset/e0cf7ffc-1fa0-4ffb-a82f-c83981d81f21/resource/7344eeaf-c478-4f87-9669-c1bac3e521a8/download/datagov_raport_contracte_t1_2025.xlsx",
+          "sha256": "600419cdc6d564f269f01475769908a603a3cefd87395f1f0b8ba5bbb695f6ee",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2025"
+        },
+        "contracte_2025T2.xlsx": {
+          "url": "https://data.gov.ro/dataset/e0cf7ffc-1fa0-4ffb-a82f-c83981d81f21/resource/91947695-b315-4d72-b292-84bd57a9c72b/download/contracte-t2-2025.xlsx",
+          "sha256": "1f9da6153eebe9d6af1dfe060222042c67014e3aeb3c58d9363775d93104ac67",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2025"
+        },
+        "contracte_2025T3.xlsx": {
+          "url": "https://data.gov.ro/dataset/e0cf7ffc-1fa0-4ffb-a82f-c83981d81f21/resource/e2ef5a81-59ec-4789-9baa-fd175b217893/download/datagov-contracte-tiii-2025.xlsx",
+          "sha256": "6f9e4a4629566e553336402b96f310dcc492bf8039da9759660dc7c5efd0b88f",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2025"
+        },
+        "contracte_2025T4.xlsx": {
+          "url": "https://data.gov.ro/dataset/e0cf7ffc-1fa0-4ffb-a82f-c83981d81f21/resource/a1936e88-7fc5-4ffc-af65-6f946e98a005/download/contracte-t_iv_2025.xlsx",
+          "sha256": "624ccdef90a0ee774d34d2ea5a98587e4287e73597bfae89eec73246505cdf40",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2025"
+        },
+        "contracte_2026T1.xlsx": {
+          "url": "https://data.gov.ro/dataset/e8d22de4-f8ce-4b42-8561-98d2481ddef9/resource/f78b2b07-8f7c-4367-9a96-cd7318572f20/download/raport-contracte-ti-2026.xlsx",
+          "sha256": "7e82823ff132e2d1e127fb66522c11ca0c65eb8911aa1a25324b6ea663678931",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2026"
+        },
+        "contracte_2026T2.ods": {
+          "url": "https://data.gov.ro/dataset/e8d22de4-f8ce-4b42-8561-98d2481ddef9/resource/2c9237d1-b9c0-4fc3-ad8a-959a7973cc2c/download/datagov-raport-contracte_tii.ods",
+          "sha256": "298ed2d75226826edbd99cc8869cdac74a77067e38c39446088675de02092ccc",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2026"
+        },
+        "contracte_2026T3.xlsx": {
+          "url": "https://data.gov.ro/dataset/e8d22de4-f8ce-4b42-8561-98d2481ddef9/resource/a71cec4f-eb69-4e25-9a96-8a85be7d0564/download/raport-contracte-tiii.xlsx",
+          "sha256": "b4c553c02eab9b0d0f000bfae5d94a51626e6f9478a8937103cfe82ab6c9e923",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2026"
+        },
+        "initiere_2024T1.xls": {
+          "url": "https://data.gov.ro/dataset/ed84773a-06c6-4016-ad59-8f1d06b8ec1d/resource/dd78e931-b65c-4215-8b38-db0e052e79fc/download/datagov-raport-anunturi-de-initiere-publicate-t-i-2024.xls",
+          "sha256": "593128d3c7e7c87737f5f8af08349d96db07cc285cae34c351f46f78a36ca8fc",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2024"
+        },
+        "initiere_2024T2.xls": {
+          "url": "https://data.gov.ro/dataset/ed84773a-06c6-4016-ad59-8f1d06b8ec1d/resource/34251237-79c6-4af0-bfdf-a8bf30eae62a/download/datagov-raport-anunturi-de-initiere-publicate-t-ii-2024.xls",
+          "sha256": "c95b667d9b3ab4d2cbdce8297ea1b80cbd37a6cb22052e260d5edfcdd0b18a48",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2024"
+        },
+        "initiere_2024T3.xls": {
+          "url": "https://data.gov.ro/dataset/ed84773a-06c6-4016-ad59-8f1d06b8ec1d/resource/98b99e9d-b73f-4701-9ed9-1c541ff6d856/download/datagov-raport-anunturi-de-initiere-publicate-tiii.xls",
+          "sha256": "9379fb27d0bccb8b6dc08a7b30bd4d3999b7b467fca43ae7f2f8e979b08970d0",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2024"
+        },
+        "initiere_2024T4.xlsx": {
+          "url": "https://data.gov.ro/dataset/ed84773a-06c6-4016-ad59-8f1d06b8ec1d/resource/9c3607d4-eb68-47a7-a386-85659d13d3cc/download/datagov-raport-anunturi-de-initiere-publicate-t-iv_2024.xlsx",
+          "sha256": "204a2d1ecaa0fed90f2b6d408fe80f6f5c88b2003685207fbb935fd04106d61a",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2024"
+        },
+        "initiere_2025T1.xlsx": {
+          "url": "https://data.gov.ro/dataset/e0cf7ffc-1fa0-4ffb-a82f-c83981d81f21/resource/6bcc924b-fdb7-482c-91dc-d57751c58b5c/download/datagov_raport_anunturi-de-initiere-publicate_t1_2025.xlsx",
+          "sha256": "1deacc5ff4fbbd99feaaf4f8ae4a3f16103f25f372f52aa67a0608c3055cc476",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2025"
+        },
+        "initiere_2025T2.xlsx": {
+          "url": "https://data.gov.ro/dataset/e0cf7ffc-1fa0-4ffb-a82f-c83981d81f21/resource/49940d22-9a5a-41ff-92a6-da7d3ef45800/download/anunturi-de-initiere-publicate-t2-2025.xlsx",
+          "sha256": "b02e2736d2856587ba265d0c459b5e3c9246674406023627b28ba4b4e8d4c914",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2025"
+        },
+        "initiere_2025T3.xlsx": {
+          "url": "https://data.gov.ro/dataset/e0cf7ffc-1fa0-4ffb-a82f-c83981d81f21/resource/64e18773-e97c-4478-9b3d-3654d58b020f/download/datagov-anunturi-de-initiere-publicate-tiii-2025.xlsx",
+          "sha256": "a21aa1c9b02727f04869574e564b4b5facf87fd9e4a15ecdc64e6c6fb883f1aa",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2025"
+        },
+        "initiere_2025T4.xlsx": {
+          "url": "https://data.gov.ro/dataset/e0cf7ffc-1fa0-4ffb-a82f-c83981d81f21/resource/92e3dcec-41ff-4771-895b-6ec880a5ad6a/download/anunuri-de-iniiere-publicate-t_iv_2025.xlsx",
+          "sha256": "f9e77f008829039f154ae02aff8494a503dafe51ae88a7c7441d9c24c74d05dc",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2025"
+        },
+        "initiere_2026T1.xlsx": {
+          "url": "https://data.gov.ro/dataset/e8d22de4-f8ce-4b42-8561-98d2481ddef9/resource/5720192a-dc9a-428f-9ac6-bd055a06da95/download/raport-anunturi-de-initiere-publicate-ti-2026.xlsx",
+          "sha256": "9cdf8e67910a9567c8758e12f53401c03d1dce92b4cc46523be53466df1059f0",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2026"
+        },
+        "initiere_2026T2.ods": {
+          "url": "https://data.gov.ro/dataset/e8d22de4-f8ce-4b42-8561-98d2481ddef9/resource/80a3d434-29c7-42eb-8d25-eb1457175101/download/datagov-raport-anunturi-de-intiere-publicate_tii.ods",
+          "sha256": "45107cd5c5e40c46714786de2f9f20e8b26d7eb44ff41b9bcbbcf4e09c7b2899",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2026"
+        },
+        "initiere_2026T3.xlsx": {
+          "url": "https://data.gov.ro/dataset/e8d22de4-f8ce-4b42-8561-98d2481ddef9/resource/bfdbebd2-f563-4fe7-aa2e-d98c48025a62/download/raport-anunturi-de-intiere-publicate-tiii.xlsx",
+          "sha256": "9b112e628e0594cb150f039cf30a8d5d6f43b03b853bc8a5d258dfb516010e4b",
+          "set_de_date": "https://data.gov.ro/dataset/achizitii-publice-2026"
+        }
+      }
+    },
+    {
+      "nume": "e-licitatie.ro – export CSV „Anunțuri de participare”",
+      "acopera": "anunțuri de participare, 02.11.2026 – 20.12.2026",
+      "fisiere": [
+        "data\\raw\\export\\participare_2026-11-02_2026-12-20_toate_cpv.csv"
+      ]
+    }
+  ],
+  "lipsuri": [
+    "Octombrie 2026 (01.10 – 01.11.2026): raportul pe T4 2026 nu este încă publicat pe data.gov.ro.",
+    "Anunțurile de atribuire după 30.09.2026 nu sunt încă incluse."
+  ],
   "filtre": {
     "cpv": [
       "45* (lucrări de construcții)",
@@ -8,25 +137,86 @@
     ],
     "perioada_ceruta": "de la 2024-01-01 până la data colectării"
   },
-  "inregistrari": 871,
+  "inregistrari": 67412,
   "pe_tip_anunt": {
-    "participare": 871
+    "participare": 24719,
+    "atribuire": 42693
   },
   "perioada_acoperita": {
-    "de_la": "2026-11",
+    "de_la": "2024-01",
     "pana_la": "2026-12"
   },
-  "respinse": 2076,
+  "respinse": 51567,
   "motive_respingere": {
+    "duplicat": 49489,
+    "cod CPV lipsă": 2,
     "CPV în afara 45/71": 2076
   },
+  "datagov_randuri_citite": {
+    "contracte_2024T1.xls": 151431,
+    "contracte_2024T2.xls": 161172,
+    "contracte_2024T3.xls": 137660,
+    "contracte_2024T4.xlsx": 95417,
+    "contracte_2025T1.xlsx": 124086,
+    "contracte_2025T2.xlsx": 210099,
+    "contracte_2025T3.xlsx": 143317,
+    "contracte_2025T4.xlsx": 152322,
+    "contracte_2026T1.xlsx": 229089,
+    "contracte_2026T2.ods": 190417,
+    "contracte_2026T3.xlsx": 226876,
+    "initiere_2024T1.xls": 8836,
+    "initiere_2024T2.xls": 8990,
+    "initiere_2024T3.xls": 7876,
+    "initiere_2024T4.xlsx": 7111,
+    "initiere_2025T1.xlsx": 5781,
+    "initiere_2025T2.xlsx": 7210,
+    "initiere_2025T3.xlsx": 6977,
+    "initiere_2025T4.xlsx": 5943,
+    "initiere_2026T1.xlsx": 4934,
+    "initiere_2026T2.ods": 5816,
+    "initiere_2026T3.xlsx": 31623
+  },
+  "datagov_cpv_in_afara_45_71": {
+    "contracte_2024T1.xls": 141632,
+    "contracte_2024T2.xls": 149898,
+    "contracte_2024T3.xls": 126687,
+    "contracte_2024T4.xlsx": 87430,
+    "contracte_2025T1.xlsx": 116057,
+    "contracte_2025T2.xlsx": 196889,
+    "contracte_2025T3.xlsx": 133401,
+    "contracte_2025T4.xlsx": 139021,
+    "contracte_2026T1.xlsx": 216730,
+    "contracte_2026T2.ods": 178846,
+    "contracte_2026T3.xlsx": 212353,
+    "initiere_2024T1.xls": 5478,
+    "initiere_2024T2.xls": 6052,
+    "initiere_2024T3.xls": 5541,
+    "initiere_2024T4.xlsx": 4978,
+    "initiere_2025T1.xlsx": 4028,
+    "initiere_2025T2.xlsx": 4954,
+    "initiere_2025T3.xlsx": 4802,
+    "initiere_2025T4.xlsx": 4189,
+    "initiere_2026T1.xlsx": 3539,
+    "initiere_2026T2.ods": 4028,
+    "initiere_2026T3.xlsx": 29326
+  },
   "verificari": {
-    "valoare_estimata_totala": 15290484283.56,
-    "suma_pe_judete": 15290484283.56,
+    "valoare_estimata_totala": 536604243185.56,
+    "suma_pe_judete": 536604243185.56,
     "diferenta": 0.0,
-    "fara_judet": 0,
-    "judet_din_anaf": 871,
-    "fara_valoare_estimata": 0
+    "valoare_contracte_totala": 698307403728.0,
+    "valoare_contracte_suma_pe_judete": 698307403728.0,
+    "valoare_contracte_diferenta": 0.0,
+    "valoare_contracte_pe_tip_acord": {
+      "Cu acord cadru": 87743157604.0,
+      "Cu acord cadru subsecvent": 35353266533.0,
+      "Fara acord cadru": 575210979591.0
+    },
+    "fara_judet": 2,
+    "judet_din_anaf": 58779,
+    "judet_din_datagov": 8631,
+    "participare_fara_valoare_estimata": 56,
+    "atribuire_fara_valoare_contract": 106
   },
   "nota": "Date orientative; verificați anunțul original în SEAP."
 }
