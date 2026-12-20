@@ -9,7 +9,8 @@
   const PAGE = 24;
 
   const state = { all: [], meta: null, filtered: [], shown: PAGE, metric: "valoare", judet: "" };
-  const $ = id => document.getElementById(id);
+  // element lipsă (de ex. o pagină veche din cache) => nod gol, ca restul site-ului să funcționeze
+  const $ = id => document.getElementById(id) || document.createElement("span");
 
   /* ---------- formatare ---------- */
   const nf = new Intl.NumberFormat("ro-RO", { maximumFractionDigits: 0 });
@@ -79,8 +80,9 @@
   async function load() {
     try {
       const [meta, recs] = await Promise.all([
-        fetch("data/meta.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-        fetch("data/proceduri.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        // no-cache: browserul revalidează (răspuns 304 dacă datele nu s-au schimbat), deci nu rămâne cu date vechi
+        fetch("data/meta.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+        fetch("data/proceduri.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       ]);
       state.meta = meta;
       state.all = expand(recs).map(r => ({
